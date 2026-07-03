@@ -1,0 +1,117 @@
+version: '3.8'
+
+services:
+
+  # ---------------- DATABASE ----------------
+  mysql:
+    image: mysql:8
+    container_name: mysql-db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: supermercado
+      MYSQL_USER: admin
+      MYSQL_PASSWORD: admin
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  # ---------------- EUREKA ----------------
+  eureka-server:
+    image: eureka-server:latest
+    container_name: eureka-server
+    ports:
+      - "8761:8761"
+
+  # ---------------- CONFIG SERVER ----------------
+  config-server:
+    image: config-server:latest
+    container_name: config-server
+    ports:
+      - "8888:8888"
+    depends_on:
+      - eureka-server
+
+  # ---------------- API GATEWAY ----------------
+  api-gateway:
+    image: api-gateway:latest
+    container_name: api-gateway
+    ports:
+      - "9090:9090"
+    depends_on:
+      - eureka-server
+      - config-server
+
+  # ---------------- MICROSERVICIOS ----------------
+
+  productos-service:
+    image: productos-service:latest
+    container_name: productos-service
+    ports:
+      - "8081:8080"
+    depends_on:
+      - mysql
+      - eureka-server
+      - config-server
+
+  proveedores-service:
+    image: proveedores-service:latest
+    container_name: proveedores-service
+    ports:
+      - "8082:8080"
+    depends_on:
+      - mysql
+      - eureka-server
+      - config-server
+
+  clientes-service:
+    image: clientes-service:latest
+    container_name: clientes-service
+    ports:
+      - "8083:8080"
+    depends_on:
+      - mysql
+
+  carrito-service:
+    image: carrito-service:latest
+    container_name: carrito-service
+    ports:
+      - "8084:8080"
+    depends_on:
+      - mysql
+
+  pedidos-service:
+    image: pedidos-service:latest
+    container_name: pedidos-service
+    ports:
+      - "8085:8080"
+    depends_on:
+      - mysql
+
+  inventario-service:
+    image: inventario-service:latest
+    container_name: inventario-service
+    ports:
+      - "8086:8080"
+    depends_on:
+      - mysql
+
+  envios-service:
+    image: envios-service:latest
+    container_name: envios-service
+    ports:
+      - "8087:8080"
+    depends_on:
+      - mysql
+
+  notificaciones-service:
+    image: notificaciones-service:latest
+    container_name: notificaciones-service
+    ports:
+      - "8088:8080"
+    depends_on:
+      - mysql
+
+volumes:
+  mysql_data:
